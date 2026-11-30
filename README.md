@@ -1,16 +1,13 @@
 # SigmaOS-bluetooth
 
-Bluetooth adapter & device manager
+SigmaOS component: **bluetooth**.
 
-- **Category:** Drivers & Hardware
-- **Engine:** bluetooth
-- **Language:** Rust
+## Overview
+Bluetooth manager for SigmaOS.
 
-## Build & Test
+## Commands
 
-```sh
-cargo build
-cargo test
-```
+`sigmaos-bluetooth` — Bluetooth manager.
 
-Part of the SigmaOS multi-repository component ecosystem.
+- add/list/enable/disable/path
+- State persists under `$XDG_STATE_HOME/sigmaos/`.

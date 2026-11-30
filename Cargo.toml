@@ -1,21 +1,15 @@
 [package]
-name = "sigmaos-component"
+name = "sigmaos_bluetooth"
 version = "0.1.0"
 edition = "2021"
-authors = ["SigmaOS Team"]
-license = "MIT OR Apache-2.0"
-description = "SigmaOS component following engineering principles"
+license = "GPL-3.0-or-later"
+description = "SigmaOS component: bluetooth"
 
 [dependencies]
-anyhow = "1.0"
-thiserror = "1.0"
-log = "0.4"
-env_logger = "0.10"
 serde = { version = "1.0", features = ["derive"] }
-toml = "0.8"
+serde_json = "1.0"
+dirs = "5.0"
 
-[dev-dependencies]
-
-[lib]
-name = "sigmaos_bluetooth"
-path = "src/lib.rs"
+[[bin]]
+name = "sigmaos-bluetooth"
+path = "src/main.rs"
