@@ -55,7 +55,7 @@ impl DeviceType {
     }
 
     /// Parses a device type from string.
-    pub fn from_str(s: &str) -> Self {
+    pub fn parse(s: &str) -> Self {
         match s {
             "keyboard" => DeviceType::Keyboard,
             "mouse" => DeviceType::Mouse,
@@ -127,7 +127,11 @@ impl BluetoothDevice {
         }
 
         Ok(Self {
-            id: format!("bt-{}-{}", Utc::now().timestamp(), Utc::now().timestamp_subsec_nanos()),
+            id: format!(
+                "bt-{}-{}",
+                Utc::now().timestamp(),
+                Utc::now().timestamp_subsec_nanos()
+            ),
             name,
             mac,
             device_type,
@@ -146,7 +150,10 @@ impl BluetoothDevice {
     /// Validates MAC address format.
     fn is_valid_mac(mac: &str) -> bool {
         let parts: Vec<&str> = mac.split(':').collect();
-        parts.len() == 6 && parts.iter().all(|p| p.len() == 2 && p.chars().all(|c| c.is_ascii_hexdigit()))
+        parts.len() == 6
+            && parts
+                .iter()
+                .all(|p| p.len() == 2 && p.chars().all(|c| c.is_ascii_hexdigit()))
     }
 
     /// Pairs the device.
@@ -283,7 +290,8 @@ impl BluetoothConfig {
 
     /// Lists devices by type.
     pub fn list_devices_by_type(&self, device_type: &DeviceType) -> Vec<&BluetoothDevice> {
-        self.devices.values()
+        self.devices
+            .values()
             .filter(|d| &d.device_type == device_type)
             .collect()
     }
@@ -485,9 +493,12 @@ mod tests {
 
     #[test]
     fn test_device_type_parsing() {
-        assert_eq!(DeviceType::from_str("keyboard"), DeviceType::Keyboard);
-        assert_eq!(DeviceType::from_str("mouse"), DeviceType::Mouse);
-        assert_eq!(DeviceType::from_str("_custom._device"), DeviceType::Custom("_custom._device".to_string()));
+        assert_eq!(DeviceType::parse("keyboard"), DeviceType::Keyboard);
+        assert_eq!(DeviceType::parse("mouse"), DeviceType::Mouse);
+        assert_eq!(
+            DeviceType::parse("_custom._device"),
+            DeviceType::Custom("_custom._device".to_string())
+        );
     }
 
     #[test]
@@ -496,7 +507,8 @@ mod tests {
             "My Keyboard".to_string(),
             "AA:BB:CC:DD:EE:FF".to_string(),
             DeviceType::Keyboard,
-        ).unwrap();
+        )
+        .unwrap();
         assert_eq!(device.name, "My Keyboard");
         assert_eq!(device.mac, "AA:BB:CC:DD:EE:FF");
         assert_eq!(device.device_type, DeviceType::Keyboard);
@@ -511,14 +523,16 @@ mod tests {
             "".to_string(),
             "AA:BB:CC:DD:EE:FF".to_string(),
             DeviceType::Keyboard,
-        ).is_err());
+        )
+        .is_err());
 
         // Invalid MAC should fail
         assert!(BluetoothDevice::new(
             "My Keyboard".to_string(),
             "invalid-mac".to_string(),
             DeviceType::Keyboard,
-        ).is_err());
+        )
+        .is_err());
     }
 
     #[test]
@@ -527,7 +541,8 @@ mod tests {
             "My Keyboard".to_string(),
             "AA:BB:CC:DD:EE:FF".to_string(),
             DeviceType::Keyboard,
-        ).unwrap();
+        )
+        .unwrap();
 
         device.pair();
         assert!(device.paired);
@@ -564,7 +579,8 @@ mod tests {
             "My Keyboard".to_string(),
             "AA:BB:CC:DD:EE:FF".to_string(),
             DeviceType::Keyboard,
-        ).unwrap();
+        )
+        .unwrap();
         let device_id = device.id.clone();
         config.add_device(device).unwrap();
 
@@ -575,21 +591,36 @@ mod tests {
     #[test]
     fn test_list_devices_by_type() {
         let mut config = BluetoothConfig::new();
-        config.add_device(BluetoothDevice::new(
-            "Keyboard".to_string(),
-            "AA:BB:CC:DD:EE:01".to_string(),
-            DeviceType::Keyboard,
-        ).unwrap()).unwrap();
-        config.add_device(BluetoothDevice::new(
-            "Mouse".to_string(),
-            "AA:BB:CC:DD:EE:02".to_string(),
-            DeviceType::Mouse,
-        ).unwrap()).unwrap();
-        config.add_device(BluetoothDevice::new(
-            "Headset".to_string(),
-            "AA:BB:CC:DD:EE:03".to_string(),
-            DeviceType::Headset,
-        ).unwrap()).unwrap();
+        config
+            .add_device(
+                BluetoothDevice::new(
+                    "Keyboard".to_string(),
+                    "AA:BB:CC:DD:EE:01".to_string(),
+                    DeviceType::Keyboard,
+                )
+                .unwrap(),
+            )
+            .unwrap();
+        config
+            .add_device(
+                BluetoothDevice::new(
+                    "Mouse".to_string(),
+                    "AA:BB:CC:DD:EE:02".to_string(),
+                    DeviceType::Mouse,
+                )
+                .unwrap(),
+            )
+            .unwrap();
+        config
+            .add_device(
+                BluetoothDevice::new(
+                    "Headset".to_string(),
+                    "AA:BB:CC:DD:EE:03".to_string(),
+                    DeviceType::Headset,
+                )
+                .unwrap(),
+            )
+            .unwrap();
 
         let keyboards = config.list_devices_by_type(&DeviceType::Keyboard);
         assert_eq!(keyboards.len(), 1);
@@ -619,7 +650,8 @@ mod tests {
             "My Keyboard".to_string(),
             "AA:BB:CC:DD:EE:FF".to_string(),
             DeviceType::Keyboard,
-        ).unwrap();
+        )
+        .unwrap();
         let device_id = device.id.clone();
         manager.add_device(device).unwrap();
 
@@ -629,11 +661,19 @@ mod tests {
 
         let connected = manager.connect_device(&device_id).unwrap();
         assert!(connected);
-        assert!(manager.config.get_device(&device_id).unwrap().is_connected());
+        assert!(manager
+            .config
+            .get_device(&device_id)
+            .unwrap()
+            .is_connected());
 
         let disconnected = manager.disconnect_device(&device_id).unwrap();
         assert!(disconnected);
-        assert!(!manager.config.get_device(&device_id).unwrap().is_connected());
+        assert!(!manager
+            .config
+            .get_device(&device_id)
+            .unwrap()
+            .is_connected());
     }
 
     #[test]
@@ -661,3 +701,6 @@ mod tests {
         assert!(manager.is_pairable());
     }
 }
+
+// Additional engine modules
+pub mod sigmabluetooth;

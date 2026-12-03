@@ -3,14 +3,9 @@
 //! Provides comprehensive Bluetooth management inspired by Linux BlueZ and BSD Bluetooth stack.
 //! Supports device discovery, pairing, connection management, and profile handling.
 
-
 extern crate alloc;
 
-use alloc::{
-    collections::BTreeMap,
-    string::{String, ToString},
-    vec::Vec,
-};
+use alloc::{collections::BTreeMap, string::String, vec::Vec};
 
 /// Bluetooth adapter state
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -300,35 +295,6 @@ impl Default for SigmaBluetooth {
     }
 }
 
-static mut SIGMABLUETOOTH_INSTANCE: Option<SigmaBluetooth> = None;
-
-pub fn init_sigmabluetooth() {
-    unsafe {
-        SIGMABLUETOOTH_INSTANCE = Some(SigmaBluetooth::new());
-    }
-}
-
-pub fn get_sigmabluetooth() -> &'static SigmaBluetooth {
-    unsafe {
-        SIGMABLUETOOTH_INSTANCE
-            .as_ref()
-            .expect("SigmaBluetooth not initialized")
-    }
-}
-
-pub fn get_sigmabluetooth_mut() -> &'static mut SigmaBluetooth {
-    unsafe {
-        SIGMABLUETOOTH_INSTANCE
-            .as_mut()
-            .expect("SigmaBluetooth not initialized")
-    }
-}
-
-pub fn add_adapter(name: String, address: String) -> String {
-    let manager = get_sigmabluetooth_mut();
-    manager.add_adapter(name, address)
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -525,7 +491,7 @@ mod tests {
             "AA:BB:CC:DD:EE:FF".to_string(),
             DeviceType::Mouse,
         );
-        let id2 = manager.add_device(
+        let _id2 = manager.add_device(
             "Device2".to_string(),
             "BB:CC:DD:EE:FF:00".to_string(),
             DeviceType::Keyboard,
@@ -559,23 +525,13 @@ mod tests {
     }
 
     #[test]
-    fn test_global_instance() {
-        init_sigmabluetooth();
-        let manager = get_sigmabluetooth();
+    fn test_manager_instance() {
+        let mut manager = SigmaBluetooth::new();
         assert_eq!(manager.adapter_count(), 0);
 
-        let manager_mut = get_sigmabluetooth_mut();
-        manager_mut.add_adapter("hci0".to_string(), "00:11:22:33:44:55".to_string());
-        assert_eq!(manager.adapter_count(), 1);
-    }
-
-    #[test]
-    fn test_add_adapter_convenience() {
-        init_sigmabluetooth();
-        let id = add_adapter("hci0".to_string(), "00:11:22:33:44:55".to_string());
+        let id = manager.add_adapter("hci0".to_string(), "00:11:22:33:44:55".to_string());
         assert_eq!(id, "adapter-1");
-
-        let manager = get_sigmabluetooth();
+        assert_eq!(manager.adapter_count(), 1);
         assert!(manager.get_adapter(&id).is_some());
     }
 }

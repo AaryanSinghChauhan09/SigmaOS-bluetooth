@@ -1,4 +1,4 @@
-use sigmaos_bluetooth::{BluetoothManager, BluetoothDevice, DeviceType};
+use sigmaos_bluetooth::{BluetoothDevice, BluetoothManager, DeviceType};
 use std::path::PathBuf;
 use std::process;
 
@@ -45,12 +45,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 eprintln!("Usage: {} add <name> <mac> <type>", args[0]);
                 process::exit(1);
             }
-            let device_type = DeviceType::from_str(&args[4]);
-            let device = BluetoothDevice::new(
-                args[2].clone(),
-                args[3].clone(),
-                device_type,
-            )?;
+            let device_type = DeviceType::parse(&args[4]);
+            let device = BluetoothDevice::new(args[2].clone(), args[3].clone(), device_type)?;
             manager.add_device(device)?;
             manager.save()?;
             println!("Device added successfully");
@@ -75,9 +71,15 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             let devices = manager.list_devices();
             println!("Bluetooth Devices: {}", devices.len());
             for device in devices {
-                println!("  {}: {} ({}) - {:?} - Paired: {} - Connected: {}",
-                    device.id, device.name, device.mac, device.device_type,
-                    device.paired, device.is_connected());
+                println!(
+                    "  {}: {} ({}) - {:?} - Paired: {} - Connected: {}",
+                    device.id,
+                    device.name,
+                    device.mac,
+                    device.device_type,
+                    device.paired,
+                    device.is_connected()
+                );
             }
             Ok(())
         }
@@ -85,8 +87,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             let devices = manager.list_paired_devices();
             println!("Paired Devices: {}", devices.len());
             for device in devices {
-                println!("  {}: {} ({}) - {:?}",
-                    device.id, device.name, device.mac, device.device_type);
+                println!(
+                    "  {}: {} ({}) - {:?}",
+                    device.id, device.name, device.mac, device.device_type
+                );
             }
             Ok(())
         }
@@ -94,8 +98,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             let devices = manager.list_connected_devices();
             println!("Connected Devices: {}", devices.len());
             for device in devices {
-                println!("  {}: {} ({}) - {:?}",
-                    device.id, device.name, device.mac, device.device_type);
+                println!(
+                    "  {}: {} ({}) - {:?}",
+                    device.id, device.name, device.mac, device.device_type
+                );
             }
             Ok(())
         }
@@ -104,9 +110,13 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 eprintln!("Usage: {} list-by-type <type>", args[0]);
                 process::exit(1);
             }
-            let device_type = DeviceType::from_str(&args[2]);
+            let device_type = DeviceType::parse(&args[2]);
             let devices = manager.config.list_devices_by_type(&device_type);
-            println!("Devices of type {}: {}", device_type.as_str(), devices.len());
+            println!(
+                "Devices of type {}: {}",
+                device_type.as_str(),
+                devices.len()
+            );
             for device in devices {
                 println!("  {}: {} ({})", device.id, device.name, device.mac);
             }
@@ -215,7 +225,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             println!("  Pairable: {}", manager.is_pairable());
             println!("  Total devices: {}", manager.list_devices().len());
             println!("  Paired devices: {}", manager.list_paired_devices().len());
-            println!("  Connected devices: {}", manager.list_connected_devices().len());
+            println!(
+                "  Connected devices: {}",
+                manager.list_connected_devices().len()
+            );
             Ok(())
         }
         _ => {
