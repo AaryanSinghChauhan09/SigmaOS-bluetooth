@@ -1,6 +1,6 @@
 ---
 name: sigmaos-bluetooth-maintenance
-description: Maintain SigmaOS-bluetooth (system): Maintain SigmaOS-bluetooth implementation, tests, security, and SigmaOS fleet parity.
+description: "Maintain SigmaOS-bluetooth (system): Maintain SigmaOS-bluetooth implementation, tests, security, and SigmaOS fleet parity."
 ---
 
 # SigmaOS-bluetooth Maintenance & Parity Skill
