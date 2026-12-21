@@ -1,6 +1,6 @@
 # SigmaOS-bluetooth Component Wiki
 
-SigmaOS SigmaOS-bluetooth component
+Bluetooth component for SigmaOS — currently a minimal scaffold; see STATUS.md for maturity
 
 ## Overview
 
