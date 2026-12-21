@@ -25,12 +25,12 @@ Use this skill whenever modifying `SigmaOS-bluetooth` code, tests, manifests, or
 
 ## 2. Current Status
 
-- **Working State:** Implemented — see STATUS.md
-- **Maturity:** See STATUS.md
+- **Working State:** Scaffold — minimal implementation, not yet feature-complete
+- **Maturity:** Scaffold
 - **Test Evidence:** 3 cargo #[test] cases; see STATUS.md for verification evidence
 - **Next Milestone:** See STATUS.md §1 and wiki REMAINING_WORK.md backlog
 - **CI Workflows:** see .github/workflows/
-- **Git State:** `main` @ 928c3bc; clean, pushed
+- **Git State:** `main` @ e8aee82
 
 ## 3. Rules & Guidelines
 
