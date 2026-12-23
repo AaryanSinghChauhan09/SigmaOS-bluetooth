@@ -1,6 +1,7 @@
 [component]
 name="SigmaOS-bluetooth"
 description = "Bluetooth control CLI for SigmaOS over org.bluez D-Bus — devices/info/power/pairable/discoverable/scan/pair/connect/disconnect/remove"
+license = "GPL-3.0-or-later"
 tier=1
 language="rust"
 
