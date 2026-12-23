@@ -3,6 +3,7 @@ name="sigmaos-bluetooth"
 version="0.2.0"
 edition="2021"
 license="GPL-3.0-or-later"
+repository = "https://github.com/AaryanSinghChauhan09/SigmaOS-bluetooth"
 description="Bluetooth control CLI for SigmaOS over org.bluez D-Bus — power/scan/pair/connect/disconnect/remove/info/devices"
 [[bin]]
 name="sigmaos-bluetooth"
