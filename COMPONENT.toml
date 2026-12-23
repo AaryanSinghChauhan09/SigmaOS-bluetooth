@@ -1,6 +1,6 @@
 [component]
 name="SigmaOS-bluetooth"
-description = "Bluetooth component for SigmaOS — currently a minimal scaffold; see STATUS.md for maturity"
+description = "Bluetooth control CLI for SigmaOS over org.bluez D-Bus — devices/info/power/pairable/discoverable/scan/pair/connect/disconnect/remove"
 tier=1
 language="rust"
 
@@ -9,5 +9,6 @@ provides = []
 depends_on = ["SigmaOS-system"]
 
 [maturity]
-status = "Scaffold"
-test_evidence = "cargo test"
+status = "Implemented"
+test_evidence = "4 AAA unit tests; clippy/fmt clean; live org.bluez verified (adapter props + managed objects on real hci0); mutating ops gated by rfkill/polkit as expected"
+next_milestone = "Agent/pairing bonding flow with PIN/passkey callbacks, GATT profiles, battery/UUID detail views"

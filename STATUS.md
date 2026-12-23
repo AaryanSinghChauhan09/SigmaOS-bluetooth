@@ -24,9 +24,11 @@
 
 ## What's next
 
-- **Declared maturity:** `Scaffold`
-- **Test evidence:** cargo test
-- Implement the declared `[contract] provides` surface with real, tested code — no placeholders (see AGENTS.md).
+- **Declared maturity:** `Implemented`
+- **Next milestone:** Agent/pairing bonding flow with PIN/passkey callbacks, GATT profiles, battery/UUID detail views
+- **Test evidence:** 4 AAA unit tests; clippy/fmt clean; live org.bluez verified (adapter props + managed objects on real hci0); mutating ops gated by rfkill/polkit as expected
+- Declared next milestone: Agent/pairing bonding flow with PIN/passkey callbacks, GATT profiles, battery/UUID detail views
+- Harden edge cases, extend differential tests against the reference behavior, and wire the component into the ISO image / dependent suites.
 - Agent entry points: `AGENTS.md` (rules), `STATUS.md` (current state + fleet connections), `COMPONENT.toml` (contract), `wiki/` (full docs).
 
 <!-- sigmaos-whats-next:end -->

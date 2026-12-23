@@ -1,26 +1,53 @@
 # SigmaOS-bluetooth
 
-- **Description:** Bluetooth component for SigmaOS — currently a minimal scaffold; see STATUS.md for maturity
-- **Language:** rust · **Maturity:** Scaffold
-- **Implementation:** Rust crate — 1 source file(s), ~56 non-empty LOC
+- **Description:** Bluetooth control CLI for SigmaOS over org.bluez D-Bus — devices/info/power/pairable/discoverable/scan/pair/connect/disconnect/remove
+- **Language:** rust · **Maturity:** Implemented
+- **Implementation:** Rust crate — 1 source file(s), ~480 non-empty LOC
 - **Tests:** inline/unit tests detected
 - **Depends on:** `SigmaOS-system`
 
+## CLI
+
+```
+sigmaos-bluetooth — SigmaOS Bluetooth control (bluez D-Bus)
+
+USAGE:
+    sigmaos-bluetooth devices                     List adapter + known devices
+    sigmaos-bluetooth info <device>               Show device properties
+    sigmaos-bluetooth power <on|off|toggle>       Adapter power
+    sigmaos-bluetooth pairable <on|off>           Adapter pairable mode
+    sigmaos-bluetooth discoverable <on|off>       Adapter discoverable mode
+    sigmaos-bluetooth scan <on|off>               Start/stop discovery
+    sigmaos-bluetooth pair <device>               Pair with device
+    sigmaos-bluetooth connect <device>            Connect device
+    sigmaos-bluetooth disconnect <device>         Disconnect device
+    sigmaos-bluetooth remove <device>             Remove paired device
+    sigmaos-bluetooth --help | --version
+
+<device> accepts a MAC address (AA:BB:.. or AA_BB_..) or a
+name/alias substring.
+```
+
+## Next milestone
+
+Agent/pairing bonding flow with PIN/passkey callbacks, GATT profiles, battery/UUID detail views
+
 ## Test evidence
 
-cargo test
+4 AAA unit tests; clippy/fmt clean; live org.bluez verified (adapter props + managed objects on real hci0); mutating ops gated by rfkill/polkit as expected
 
 ## Quick start
 
 ```sh
 cargo build --release
-cargo run --release --
+cargo run --release -- --help
 # or install: cargo install --path .
 ```
 
 ## What's next
 
-- Implement the declared `[contract] provides` surface with real, tested code — no placeholders (see AGENTS.md).
+- Declared next milestone: Agent/pairing bonding flow with PIN/passkey callbacks, GATT profiles, battery/UUID detail views
+- Harden edge cases, extend differential tests against the reference behavior, and wire the component into the ISO image / dependent suites.
 - Agent entry points: `AGENTS.md` (rules), `STATUS.md` (current state + fleet connections), `COMPONENT.toml` (contract), `wiki/` (full docs).
 
 ## Build & Test
