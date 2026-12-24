@@ -1,6 +1,6 @@
 # SigmaOS-bluetooth Component Wiki
 
-Bluetooth component for SigmaOS — currently a minimal scaffold; see STATUS.md for maturity
+Bluetooth control CLI for SigmaOS over org.bluez D-Bus — devices/info/power/pairable/discoverable/scan/pair/connect/disconnect/remove
 
 ## Overview
 
