@@ -1,71 +1,53 @@
 ---
 name: sigmaos-bluetooth-maintenance
-description: Maintenance rules, current status, competitor gap analysis, and verification gates for SigmaOS-bluetooth.
+description: Maintain SigmaOS-bluetooth (system): Bluetooth control CLI for SigmaOS over org.bluez D-Bus — devices/info/power/pairable/discoverable/scan/pair/connect/disconnect/remove
 ---
 
-# SigmaOS-bluetooth — Component Maintenance Skill
+# SigmaOS-bluetooth Maintenance & Parity Skill
 
-Use this skill whenever modifying `SigmaOS-bluetooth` code, tests, manifests, or documentation.
+Use this skill whenever modifying `SigmaOS-bluetooth` code, manifests, tests, or documentation.
 
-## 1. Component Identity
+## 1. Current Component Status (Observed)
 
-| Field | Value |
-|-------|-------|
-| **Name** | `SigmaOS-bluetooth` |
-| **Kebab** | `bluetooth` |
-| **Description** | No description |
-| **Version** | 0.1.0 |
-| **Kind** | component |
-| **Category** | Utilities |
-| **Language** | rust |
-| **License** | GPL-3.0-or-later |
-| **Tier** | Tier 1 |
-| **Provides** | None declared |
-| **Depends on** | "SigmaOS-system" |
+- **Component:** `SigmaOS-bluetooth` · **Version:** `0.1.0` · **Category:** `system` · **Maturity:** `Implemented`
+- **Primary Language:** `Rust` · **Source Files:** 1 (454 non-empty LOC) · **Dedicated Test Files:** 0
+- **Rust Safety Guard (`#![forbid(unsafe_code)]`):** Yes
+- **Provides:** None declared
+- **Depends On:** `SigmaOS-system`
+- **Test Evidence:** 4 AAA unit tests; clippy/fmt clean; live org.bluez verified (adapter props + managed objects on real hci0); mutating ops gated by rfkill/polkit as expected
+- **Next Milestone:** Agent/pairing bonding flow with PIN/passkey callbacks, GATT profiles, battery/UUID detail views
 
-## 2. Current Status
+## 2. Source of Truth
 
-- **Working State:** Scaffold — minimal implementation, not yet feature-complete
-- **Maturity:** Scaffold
-- **Test Evidence:** 3 cargo #[test] cases; see STATUS.md for verification evidence
-- **Next Milestone:** See STATUS.md §1 and wiki REMAINING_WORK.md backlog
-- **CI Workflows:** see .github/workflows/
-- **Git State:** `main` @ e8aee82
+- `COMPONENT.toml`: component contract (`provides`, `depends_on`), version, and maturity.
+- `STATUS.md` & `wiki/`: current working status, connections, and dated roadmap.
+- `tools-sigmaos.sh`: fleet interconnect hook.
+- Key source files: `src/main.rs`
 
-## 3. Rules & Guidelines
+## 3. Domain Rules & Open-Source OS Parity (Networking, IPC & Protocols)
 
-### 3.1 Non-Negotiable Directives (all SigmaOS repos)
+- **Competitor Parity Benchmarks (Internal Reference Only):** NetworkManager, systemd-networkd, iproute2, OpenBSD pf, WireGuard, Redox scheme IPC, D-Bus.
+- **SigmaOS Core Mandates:**
+  - **No Demo & No Stub:** ship real, tested code; never leave `todo!()` or dummy outputs.
+  - **SigmaOS Identity Only:** never leak upstream/external project names into shipped code, comments, or UI. Maintain `GPL-3.0-or-later`.
+  - **SOLID, GRASP & Systems Discipline:** Single Responsibility, Interface Segregation, Separation of Mechanism & Policy, Fail-Fast, Secure Defaults, DRY/KISS/YAGNI.
+  - **Git & Security Hygiene:** single `main` branch (feature branches only for isolated tests, merged after passing), zero hardcoded secrets, no stale tags/releases.
+- **Domain-Specific Rules:**
+  - Bound all buffers, timeouts, and retry backoffs; never block event loops on unbounded I/O.
+  - Validate hostnames, IPv4/IPv6 literals, ports, and URLs strictly before socket or config operations.
+  - Use explicit typed errors and structured diagnostics without leaking credentials in connection strings.
+  - Ensure protocol parsers handle truncated, malformed, and adversarial payloads safely.
 
-- **SigmaOS Identity Only:** No upstream distro names, trademarks, or project references in shipped code, CLI output, comments, or UI strings. Internal skills and gap matrices may name competitors for benchmarking only.
-- **No Demo, No Stub:** Every scaffold, `todo!()`, `unimplemented!()`, or dummy output must be real, tested, production-ready code before the work is considered done.
-- **No Unsafe Code:** Rust crates enforce `#![forbid(unsafe_code)]` at the crate root. Exceptions only for kernel/driver/FFI crates with explicit, justified, reviewed `unsafe` blocks.
-- **GPL-3.0-or-later:** All SigmaOS components carry `GPL-3.0-or-later`. Never introduce an incompatible license or strip license headers.
-- **Zero Hardcoded Secrets:** No API keys, tokens, passwords, or private keys in source, configuration files, or logs. Use environment variables or `SigmaOS-secret-manager`.
+## 4. Known Gaps & Competitor Parity Checklist
 
-### 3.2 Component-Specific Rules
+- [ ] Cover protocol/config parsing and timeout/malformed-packet failure paths with offline unit tests.
+- [ ] Verify `--json` status output and deterministic exit codes.
+- [ ] Document swappable network/firewall backend contracts.
+- [ ] Add `tests/` integration tests using Arrange-Act-Assert (AAA) and FIRST principles.
 
-### Component-Specific Rules
-<Add domain-specific rules for this component's area of operation.>
+## 5. Mandatory Verification Gate
 
-
-### 3.3 Build & Test Commands
-
-```sh
-cargo fmt --all -- --check
-cargo clippy --all-targets --all-features -- -D warnings
-cargo build
-cargo test
-```
-
-## 4. Competitor Gap Analysis
-
-Compare this component against open-source operating system equivalents. Never surface competitor names in shipped code or UI — use them only in internal skills, gap matrices, and wiki benchmarks.
-
-| Competitor OS | Equivalent Feature | SigmaOS Status | Gap | Action |
-|---------------|-------------------|----------------|-----|--------|
-| GNU coreutils | CLI utilities | Multiple repos exist | `--json` output, deterministic exit codes | Add `--json` to all CLI tools |
-
-## 5. Verification Gate (before any commit)
+Run these checks before committing or marking any change done (never report a check as passing unless run on the final tree):
 
 ```sh
 cargo fmt --all -- --check
@@ -74,29 +56,4 @@ cargo build
 cargo test
 ```
 
-For `[contract]` (`provides` / `depends_on`) changes, also run:
-```sh
-make verify   # in sigmaos-work/SigmaOS/
-```
-
-## 6. Fleet Sync Requirements
-
-- Keep `COMPONENT.toml` truthful: `description` must not be a placeholder, `provides` and `depends_on` must be accurate.
-- Keep `AGENTS.md` current — must reference this skill and build/test commands.
-- Keep `tools-sigmaos.sh` functional (`info`, `test`, `build`, `check`, `status` commands).
-- Keep `wiki/` free of `$comp` placeholders; sync to GitHub Wiki (`SigmaOS.wiki.git`).
-- Keep `STATUS.md` dated and accurate.
-- Run `make verify` in `sigmaos-work/SigmaOS/` when `[contract]` fields change.
-
-## 7. How to Apply This Skill
-
-AI agents must load this skill before modifying `SigmaOS-bluetooth`:
-
-```
-Load: ~/.agents/skills/sigmaos-universal-component-maintenance/SKILL.md
-Load: ~/.agents/skills/sigmaos-engineering-principles-extended/SKILL.md
-Load: .agents/skills/sigmaos-bluetooth-maintenance/SKILL.md
-Load: skills/sigmaos-bluetooth-maintenance/SKILL.md   (alternate path)
-```
-
-For domain-specific rules (Debian packaging, kernel development, desktop GUI, network protocols, security/auth, storage/filesystem), also load the matching domain skill from `~/.agents/skills/`.
+When `[contract]` (`provides` or `depends_on`) changes, also run `make verify` in `SigmaOS`.
