@@ -6,7 +6,7 @@ tier=1
 language="rust"
 
 [contract]
-provides = []
+provides = ["bluetooth-control", "bluez-dbus", "bluetooth-scan", "bluetooth-pair", "bluetooth-connect"]
 depends_on = ["SigmaOS-system"]
 
 [maturity]
