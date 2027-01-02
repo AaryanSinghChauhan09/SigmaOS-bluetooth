@@ -2,6 +2,7 @@
 
 - [Home](Home.md) — SigmaOS-bluetooth Wiki
 - [bluetooth_Wiki](bluetooth_Wiki.md) — SigmaOS-bluetooth Component Wiki
+- [Development-Plan](Development-Plan.md) — SigmaOS-bluetooth — Development Plan
 
 ## Fleet
 
